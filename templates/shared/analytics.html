@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% block title %}Analytics - HealthCore{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h4 class="fw-bold text-dark mb-1">Global Health Analytics</h4>
+  <p class="text-muted text-sm">System-wide clinical trends and hospital metrics showcase.</p>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Chart 1: Disease Stats -->
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Top 10 Conditions by Patient Count</span>
+        <div class="chart-toggle btn-group">
+          <button class="btn btn-outline-secondary btn-sm active" onclick="showToast('Data filtered to This Month', 'info')">This Month</button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="showToast('Data filtered to This Year', 'info')">This Year</button>
+        </div>
+      </div>
+      <div class="chart-canvas-wrapper chart-lg">
+        <canvas id="diseaseChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 2: Health Trends Multi-Axis -->
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Average Patient Health Trends</span>
+      </div>
+      <div class="chart-canvas-wrapper chart-lg">
+        <canvas id="trendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 3: Treatment Outcomes (Stacked) -->
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Treatment Outcomes by Condition</span>
+      </div>
+      <div class="chart-canvas-wrapper chart-lg">
+        <canvas id="outcomesChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 4: Radar -->
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Hospital Performance vs Previous Month</span>
+      </div>
+      <div class="chart-canvas-wrapper chart-lg" style="display:flex; justify-content:center;">
+        <canvas id="performanceChart" style="max-height: 350px;"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Raw Data Table -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between">
+    <h6 class="mb-0 fw-600">Raw Analytics Data</h6>
+    <button class="btn btn-sm btn-outline-primary" id="exportBtn"><i class="bi bi-download me-1"></i>Export CSV</button>
+  </div>
+  <div class="card-body">
+    <table id="analyticsTable" class="table table-hover w-100">
+      <thead class="table-light">
+        <tr>
+          <th>Condition</th>
+          <th>Total Patients</th>
+          <th>Recovered</th>
+          <th>Ongoing</th>
+          <th>Referred</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Populated by JS -->
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const md = getMockData();
+  const ds = md.analytics.diseaseStats;
+  const to = md.analytics.treatmentOutcomes;
+  const hp = md.analytics.hospitalPerformance;
+
+  // Chart 1: Disease Horizontal Bar
+  const disCtx = document.getElementById('diseaseChart');
+  new Chart(disCtx, {
+    type: 'bar',
+    data: {
+      labels: ds.map(d => d.condition),
+      datasets: [{
+        label: 'Patients',
+        data: ds.map(d => d.count),
+        backgroundColor: chartColors.teal.bg,
+        borderColor: chartColors.teal.border,
+        borderWidth: 1
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Chart 2: Multi-axis
+  const trendCtx = document.getElementById('trendChart');
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+      datasets: [
+        {
+          label: 'Avg Blood Pressure (Sys)',
+          data: [122, 121, 120, 119, 122, 124, 125, 123, 121, 120, 118, 119],
+          borderColor: chartColors.red.border,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Avg Blood Glucose',
+          data: [98, 97, 95, 96, 99, 101, 102, 100, 97, 95, 94, 96],
+          borderColor: chartColors.blue.border,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        y: { type: 'linear', display: true, position: 'left' },
+        y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+
+  // Chart 3: Stacked Bar
+  const outCtx = document.getElementById('outcomesChart');
+  new Chart(outCtx, {
+    type: 'bar',
+    data: {
+      labels: to.map(d => d.condition),
+      datasets: [
+        { label: 'Recovered', data: to.map(d => d.recovered), backgroundColor: chartColors.green.border },
+        { label: 'Ongoing', data: to.map(d => d.ongoing), backgroundColor: chartColors.amber.border },
+        { label: 'Referred', data: to.map(d => d.blue), backgroundColor: chartColors.blue.border },
+        { label: 'Other', data: to.map(d => d.other), backgroundColor: chartColors.gray.border }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: { x: { stacked: true }, y: { stacked: true } }
+    }
+  });
+
+  // Chart 4: Radar
+  const radarCtx = document.getElementById('performanceChart');
+  new Chart(radarCtx, {
+    type: 'radar',
+    data: {
+      labels: hp.map(d => d.metric),
+      datasets: [
+        {
+          label: 'Current Month',
+          data: hp.map(d => d.current),
+          backgroundColor: chartColors.teal.bg,
+          borderColor: chartColors.teal.border,
+          pointBackgroundColor: chartColors.teal.border
+        },
+        {
+          label: 'Previous Month',
+          data: hp.map(d => d.previous),
+          backgroundColor: chartColors.gray.bg,
+          borderColor: chartColors.gray.border,
+          pointBackgroundColor: chartColors.gray.border
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false
+    }
+  });
+
+  // Raw Data Table
+  const $tbody = $('#analyticsTable tbody');
+  to.forEach(d => {
+    const total = d.recovered + d.ongoing + d.referred + d.other;
+    $tbody.append(`
+      <tr>
+        <td class="fw-500">${d.condition}</td>
+        <td>${total}</td>
+        <td>${d.recovered}</td>
+        <td>${d.ongoing}</td>
+        <td>${d.referred}</td>
+      </tr>
+    `);
+  });
+
+  $('#analyticsTable').DataTable({ lengthChange: false, searching: false, paging: false, info: false });
+
+  $('#exportBtn').click(function(){
+      showToast('Export triggered', 'info');
+  });
+
+});
+</script>
+{% endblock %}

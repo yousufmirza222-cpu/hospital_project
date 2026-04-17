@@ -1,0 +1,42 @@
+<nav class="top-navbar">
+  <div class="d-flex align-items-center">
+    <!-- Mobile toggle -->
+    <button class="btn btn-link text-dark d-md-none" id="sidebarToggle">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <h5 class="mb-0 ms-2 d-none d-md-block fw-semibold" id="pageTitle">Overview</h5>
+  </div>
+  
+  <div class="d-flex align-items-center gap-3">
+    <!-- Search shortcut -->
+    <div class="d-none d-md-flex align-items-center bg-light rounded-pill px-3 py-1 border border-light-subtle">
+      <i class="bi bi-search text-muted"></i>
+      <input type="text" class="form-control form-control-sm border-0 bg-transparent shadow-none" placeholder="Search...">
+    </div>
+
+    <!-- Topnav Notification -->
+    <a href="{{ url_for('shared.notifications') }}" class="position-relative text-dark ms-2">
+      <i class="bi bi-bell fs-5"></i>
+      <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" id="topNotifDot" style="display: none;">
+        <span class="visually-hidden">New alerts</span>
+      </span>
+    </a>
+
+    <!-- Profile Dropdown -->
+    <div class="dropdown">
+      <a href="#" class="d-flex align-items-center text-dark text-decoration-none dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; overflow: hidden;" id="topAvatarContainer">
+          <span id="topAvatarInitial">U</span>
+          <img id="topAvatarImg" src="" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+        </div>
+        <span class="d-none d-sm-block fw-medium" id="userName">User</span>
+      </a>
+      <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+        <li><a class="dropdown-item" href="{{ url_for('patient.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+        <li><a class="dropdown-item" href="{{ url_for('shared.settings' if 'settings' in url_for('shared.analytics') else 'admin.settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" href="#" id="topLogoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Sign out</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Notifications - HealthCore{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="mb-0 text-dark fw-bold">Notifications</h4>
+      <button class="btn btn-primary btn-sm" id="markAllReadBtn"><i class="bi bi-check2-all me-1"></i>Mark All Read</button>
+    </div>
+
+    <!-- Filter Buttons -->
+    <div class="mb-4 d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm active notif-filter" data-filter="all">All</button>
+      <button class="btn btn-outline-secondary btn-sm notif-filter" data-filter="unread">Unread</button>
+    </div>
+
+    <div class="list-group" id="notifList">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const md = getMockData();
+  const $list = $('#notifList');
+
+  const icons = {
+    critical: { class: 'bi-exclamation-octagon-fill', color: 'text-danger' },
+    warning: { class: 'bi-exclamation-triangle-fill', color: 'text-warning' },
+    info: { class: 'bi-info-circle-fill', color: 'text-info' }
+  };
+
+  function renderNotifs(filter = 'all') {
+    $list.empty();
+    let notifs = md.notifications.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+    
+    if (filter === 'unread') {
+      notifs = notifs.filter(n => !n.read);
+    }
+
+    if (notifs.length === 0) {
+      $list.html('<div class="p-5 text-center text-muted border rounded bg-white">No notifications.</div>');
+      return;
+    }
+
+    notifs.forEach(n => {
+      const isUnread = !n.read;
+      const unreadClass = isUnread ? 'bg-white border-start border-4 border-primary shadow-sm' : 'bg-light bg-opacity-50 text-muted';
+      const iconDef = icons[n.type] || icons['info'];
+      const timeStr = new Date(n.timestamp).toLocaleString();
+
+      $list.append(`
+        <div class="list-group-item p-3 mb-2 rounded ${unreadClass} border-0 d-flex gap-3 align-items-start" id="notif-${n.id}">
+          <i class="bi ${iconDef.class} fs-4 ${iconDef.color}"></i>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between mb-1">
+              <h6 class="mb-0 fw-bold ${!isUnread?'text-muted':''}">${n.title}</h6>
+              <small class="text-muted text-xs">${timeStr}</small>
+            </div>
+            <p class="mb-2 text-sm ${!isUnread?'text-muted':''}">${n.message}</p>
+            ${isUnread ? `<button class="btn btn-xs btn-outline-secondary mark-read-btn" data-id="${n.id}">Mark Read</button>` : ''}
+          </div>
+        </div>
+      `);
+    });
+  }
+
+  renderNotifs();
+
+  $('.notif-filter').on('click', function() {
+    $('.notif-filter').removeClass('active');
+    $(this).addClass('active');
+    renderNotifs($(this).data('filter'));
+  });
+
+  $(document).on('click', '.mark-read-btn', function() {
+    const id = $(this).data('id');
+    const n = md.notifications.find(x => x.id === id);
+    if(n) {
+      n.read = true;
+      saveMockData(md);
+      renderNotifs($('.notif-filter.active').data('filter'));
+      updateGlobalNotifBadge();
+    }
+  });
+
+  $('#markAllReadBtn').on('click', function() {
+    md.notifications.forEach(n => n.read = true);
+    saveMockData(md);
+    renderNotifs($('.notif-filter.active').data('filter'));
+    updateGlobalNotifBadge();
+    showToast('All notifications marked as read', 'success');
+  });
+
+});
+</script>
+{% endblock %}

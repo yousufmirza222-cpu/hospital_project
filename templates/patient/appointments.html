@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Appointments - HealthCore{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0 text-dark fw-bold">Appointments</h4>
+  <div class="btn-group" role="group">
+    <button type="button" class="btn btn-outline-primary active" id="btnCalView"><i class="bi bi-calendar-month"></i> Calendar</button>
+    <button type="button" class="btn btn-outline-primary" id="btnListView"><i class="bi bi-list-ul"></i> List</button>
+  </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body">
+    <!-- Calendar View -->
+    <div id="calendarViewContainer">
+      <div id="fullCalendarObj"></div>
+    </div>
+
+    <!-- List View -->
+    <div id="listViewContainer" class="d-none">
+      <div class="table-responsive">
+        <table id="appointmentsTable" class="table table-hover w-100">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Doctor</th>
+              <th>Type</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  #fullCalendarObj { min-height: 600px; }
+  .fc-event { cursor: pointer; border: none !important; border-radius: 4px; padding: 2px 4px; }
+  .fc-event-title { font-weight: 500; font-size: 0.8rem; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const md = getMockData();
+  const apts = md.patient.appointments;
+  let calendar = null;
+
+  // Init Calendar
+  const calendarEl = document.getElementById('fullCalendarObj');
+  const events = apts.map(a => {
+    let color = '#ffc107'; // pending
+    if(a.status === 'Confirmed') color = '#28a745';
+    if(a.status === 'Cancelled') color = '#dc3545';
+    return {
+      title: a.doctor + ' - ' + a.specialty,
+      start: a.date + 'T' + a.time,
+      backgroundColor: color,
+      extendedProps: { ...a }
+    };
+  });
+
+  calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'dayGridMonth',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,timeGridWeek,timeGridDay'
+    },
+    events: events,
+    eventClick: function(info) {
+      const p = info.event.extendedProps;
+      const html = `
+        <div class="modal-header">
+          <h5 class="modal-title">Appointment Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Doctor:</strong> ${p.doctor}</p>
+          <p><strong>Date:</strong> ${new Date(p.date).toLocaleDateString()}</p>
+          <p><strong>Time:</strong> ${p.time}</p>
+          <p><strong>Status:</strong> ${p.status}</p>
+        </div>
+        <div class="modal-footer">
+          ${p.status !== 'Cancelled' ? `<button class="btn btn-danger btn-sm cancel-apt" data-id="${p.id}">Cancel</button>` : ''}
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      `;
+      $('#globalModalContent').html(html);
+      new bootstrap.Modal(document.getElementById('globalModal')).show();
+    }
+  });
+
+  calendar.render();
+
+  // Handle Cancel inside modal
+  $(document).on('click', '.cancel-apt', function() {
+    const id = $(this).data('id');
+    const aptIndex = md.patient.appointments.findIndex(a => a.id === id);
+    if(aptIndex > -1){
+        md.patient.appointments[aptIndex].status = 'Cancelled';
+        saveMockData(md);
+        showToast('Appointment cancelled.', 'danger');
+        setTimeout(() => window.location.reload(), 1000);
+    }
+  });
+
+  // Init List View
+  const $tbody = $('#appointmentsTable tbody');
+  apts.forEach(a => {
+    let statusClass = 'status-pending';
+    if(a.status === 'Confirmed') statusClass = 'status-confirmed';
+    if(a.status === 'Cancelled') statusClass = 'status-cancelled';
+    
+    $tbody.append(`
+      <tr>
+        <td data-sort="${a.date}">${new Date(a.date).toLocaleDateString()}</td>
+        <td>${a.time}</td>
+        <td>${a.doctor}</td>
+        <td>${a.specialty}</td>
+        <td><span class="badge badge-status ${statusClass}">${a.status}</span></td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary" onclick="showToast('Edit feature coming soon')"><i class="bi bi-pencil"></i></button>
+        </td>
+      </tr>
+    `);
+  });
+
+  $('#appointmentsTable').DataTable({ order: [[0, 'desc']] });
+
+  // View Toggle
+  $('#btnCalView').on('click', function() {
+    $(this).addClass('active');
+    $('#btnListView').removeClass('active');
+    $('#listViewContainer').addClass('d-none');
+    $('#calendarViewContainer').removeClass('d-none');
+    calendar.updateSize(); // Fixes sizing issue when rendering while hidden
+  });
+
+  $('#btnListView').on('click', function() {
+    $(this).addClass('active');
+    $('#btnCalView').removeClass('active');
+    $('#calendarViewContainer').addClass('d-none');
+    $('#listViewContainer').removeClass('d-none');
+  });
+});
+</script>
+{% endblock %}

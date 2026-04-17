@@ -1,0 +1,132 @@
+/* =============================================
+   AUTH PAGES STYLES
+   ============================================= */
+.auth-wrapper { 
+  min-height: 100vh; 
+  display: grid; 
+  grid-template-columns: 1fr 1fr; 
+}
+
+.auth-hero { 
+  background: linear-gradient(135deg, #1a3c5e 0%, #17a2b8 100%); 
+  display: flex; 
+  flex-direction: column; 
+  align-items: center; 
+  justify-content: center; 
+  padding: 2rem; 
+  color: white; 
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MiIgaGVpZ2h0PSI0MiI+CgkJPHBhdGggZD0iTTEuMjIgMTguNTNoLTEuMjJWMGh2MS4yMmgtMS4yMnoiIGZpbGw9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC4wNSkiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPgoJPC9zdmc+') repeat;
+}
+
+.auth-hero-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  max-width: 480px;
+}
+
+.auth-form-side { 
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+  padding: 2rem; 
+  background: white; 
+}
+
+.auth-card { 
+  width: 100%; 
+  max-width: 420px; 
+}
+
+/* Wizard Progress Steps */
+.wizard-steps {
+  display: flex;
+  margin-bottom: 2rem;
+  position: relative;
+}
+.wizard-steps::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.wizard-step {
+  flex: 1;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+.wizard-step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 2px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  transition: var(--transition);
+}
+.wizard-step.active .wizard-step-dot {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: white;
+}
+.wizard-step.completed .wizard-step-dot {
+  background: var(--success);
+  border-color: var(--success);
+  color: white;
+}
+.wizard-step-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.wizard-step.active .wizard-step-label {
+  color: var(--primary-dark);
+}
+
+.role-card {
+  border: 2px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.role-card:hover {
+  border-color: var(--primary);
+  background: var(--bg-surface);
+}
+.role-card.selected {
+  border-color: var(--primary);
+  background: rgba(23,162,184,0.05);
+}
+.role-card i {
+  font-size: 2.5rem;
+  color: var(--primary);
+  margin-bottom: 1rem;
+}
+.role-card h5 {
+  margin: 0;
+  color: var(--primary-dark);
+}
+
+@media (max-width: 768px) { 
+  .auth-wrapper { grid-template-columns: 1fr; } 
+  .auth-hero { display: none; } 
+}

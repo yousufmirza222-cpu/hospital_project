@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}User Management - HealthCore{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+    <h6 class="mb-0 fw-600">System Users</h6>
+    <button class="btn btn-primary btn-sm" id="addUserBtn"><i class="bi bi-person-plus me-1"></i>Add New User</button>
+  </div>
+  <div class="card-body">
+    <!-- Role Filter Buttons -->
+    <div class="mb-4 d-flex gap-2">
+      <button class="btn btn-outline-secondary btn-sm active role-filter" data-role="">All Users</button>
+      <button class="btn btn-outline-secondary btn-sm role-filter" data-role="patient">Patients</button>
+      <button class="btn btn-outline-secondary btn-sm role-filter" data-role="doctor">Doctors</button>
+      <button class="btn btn-outline-secondary btn-sm role-filter" data-role="admin">Admins</button>
+    </div>
+
+    <div class="table-responsive">
+      <table id="usersTable" class="table table-hover w-100">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const md = getMockData();
+  const $tbody = $('#usersTable tbody');
+
+  function renderTable() {
+    $tbody.empty();
+    md.allUsers.forEach(u => {
+      let roleBadge = 'bg-secondary';
+      if(u.role === 'patient') roleBadge = 'bg-info text-dark';
+      if(u.role === 'doctor') roleBadge = 'bg-primary';
+      if(u.role === 'admin') roleBadge = 'bg-danger';
+
+      let statusToggle = u.status === 'Active' ? 'checked' : '';
+
+      $tbody.append(`
+        <tr>
+          <td><span class="text-monospace text-xs">${u.id}</span></td>
+          <td class="fw-500">${u.name}</td>
+          <td><span class="badge ${roleBadge} text-uppercase">${u.role}</span></td>
+          <td>${u.email}</td>
+          <td>
+            <div class="form-check form-switch m-0 d-inline-block">
+              <input class="form-check-input status-toggle" type="checkbox" data-id="${u.id}" ${statusToggle}>
+              <label class="form-check-label text-xs ms-1 status-label">${u.status}</label>
+            </div>
+          </td>
+          <td data-sort="${u.lastLogin}">${new Date(u.lastLogin).toLocaleDateString()}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-secondary edit-user" data-id="${u.id}"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-outline-danger del-user mx-1" data-id="${u.id}"><i class="bi bi-trash"></i></button>
+          </td>
+        </tr>
+      `);
+    });
+  }
+
+  renderTable();
+
+  const table = $('#usersTable').DataTable({
+    pageLength: 10,
+    order: [[5, 'desc']]
+  });
+
+  // Custom filtering
+  $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+    const filter = $('.role-filter.active').data('role');
+    if(!filter) return true;
+    const rowRole = data[2].toLowerCase();
+    return rowRole.includes(filter);
+  });
+
+  $('.role-filter').on('click', function() {
+    $('.role-filter').removeClass('active');
+    $(this).addClass('active');
+    table.draw();
+  });
+
+  // Status toggle
+  $(document).on('change', '.status-toggle', function() {
+    const isChecked = $(this).is(':checked');
+    const id = $(this).data('id');
+    const txt = isChecked ? 'Active' : 'Inactive';
+    $(this).siblings('.status-label').text(txt);
+    
+    const user = md.allUsers.find(u => u.id === id);
+    if(user){
+        user.status = txt;
+        saveMockData(md);
+        showToast(`User ${id} status changed to ${txt}`, isChecked ? 'success' : 'warning');
+    }
+  });
+
+  // Delete user
+  $(document).on('click', '.del-user', function() {
+    const id = $(this).data('id');
+    if(confirm('Are you sure you want to delete user ' + id + '?')) {
+      const idx = md.allUsers.findIndex(u => u.id === id);
+      if(idx > -1) {
+        md.allUsers.splice(idx, 1);
+        saveMockData(md);
+        showToast('User deleted successfully', 'success');
+        
+        // Remove from DOM and table
+        const tr = $(this).closest('tr');
+        table.row(tr).remove().draw();
+      }
+    }
+  });
+
+  // Add User
+  $('#addUserBtn').on('click', function() {
+    const formHtml = `
+      <div class="modal-header">
+        <h5 class="modal-title">Add New User</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="addUserForm">
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="addName" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" class="form-control" id="addEmail" required>
+          </div>
+          <div class="row mb-3">
+            <div class="col-6">
+              <label class="form-label">Role</label>
+              <select class="form-select" id="addRole" required>
+                <option value="patient">Patient</option>
+                <option value="doctor">Doctor</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label">Status</label>
+              <select class="form-select" id="addStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Initial Password</label>
+            <input type="password" class="form-control" id="addPass" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-2">Create User</button>
+        </form>
+      </div>
+    `;
+
+    $('#globalModalContent').html(formHtml);
+    const m = new bootstrap.Modal(document.getElementById('globalModal'));
+    m.show();
+
+    $('#addUserForm').on('submit', function(e) {
+      e.preventDefault();
+      const role = $('#addRole').val();
+      const prefix = role === 'patient' ? 'P' : (role === 'doctor' ? 'D' : 'A');
+      const newU = {
+        id: prefix + Math.floor(Math.random() * 1000).toString().padStart(3, '0'),
+        name: $('#addName').val(),
+        email: $('#addEmail').val(),
+        role: role,
+        status: $('#addStatus').val(),
+        lastLogin: new Date().toISOString(),
+        password: $('#addPass').val()
+      };
+      
+      md.allUsers.push(newU);
+      md.users.push(newU); // For auth
+      saveMockData(md);
+      
+      m.hide();
+      showToast('User created successfully', 'success');
+      setTimeout(()=>window.location.reload(), 1000);
+    });
+  });
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - HealthCore{% endblock %}
+
+{% block content %}
+<!-- KPI Cards Row -->
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100 position-relative border-primary border-top border-4">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-value" id="kpiTotalUsers">--</div>
+      <div class="stat-change up"><i class="bi bi-arrow-up-short"></i> <span id="kpiNewUsers">0</span> this week</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100 position-relative border-success border-top border-4">
+      <div class="stat-label">Active Sessions</div>
+      <div class="stat-value text-success" id="kpiSessions">142</div>
+      <div class="stat-change text-muted">Real-time simulation</div>
+      <span class="position-absolute top-0 end-0 mt-3 me-3 p-2 bg-success border border-light rounded-circle" style="animation: pulse-bg 2s infinite;"></span>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100 position-relative border-info border-top border-4">
+      <div class="stat-label">Total Records</div>
+      <div class="stat-value" id="kpiRecords">4,528</div>
+      <div class="stat-change up"><i class="bi bi-arrow-up-short"></i> Data synced</div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100 position-relative border-warning border-top border-4">
+      <div class="stat-label">System Uptime</div>
+      <div class="stat-value">99.8%</div>
+      <div class="stat-change up text-success"><i class="bi bi-check-circle-fill me-1"></i> All systems nominal</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- System Auth Charts -->
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Server Response Time (Live)</span>
+        <span class="badge bg-danger bg-opacity-10 text-danger" id="livePingBadge">24ms</span>
+      </div>
+      <div class="chart-canvas-wrapper chart-sm">
+        <canvas id="liveResponseChart"></canvas>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <div class="chart-header">
+        <span class="chart-title">Data Uploads (Last 7 Days)</span>
+      </div>
+      <div class="chart-canvas-wrapper chart-sm">
+        <canvas id="uploadChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audit Log -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+    <h6 class="mb-0 fw-600">System Audit Log</h6>
+    <div>
+      <select class="form-select form-select-sm d-inline-block w-auto me-2" id="auditFilter">
+        <option value="">All Events</option>
+        <option value="Login">Logins</option>
+        <option value="Data Access">Data Access</option>
+        <option value="Record Update">Record Updates</option>
+        <option value="Admin Action">Admin Actions</option>
+      </select>
+      <button class="btn btn-sm btn-outline-secondary" id="exportAuditBtn"><i class="bi bi-download me-1"></i>Export CSV</button>
+    </div>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+      <table class="table table-hover mb-0 text-sm">
+        <thead class="table-light sticky-top">
+          <tr>
+            <th>Time</th>
+            <th>Type</th>
+            <th>User</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody id="auditTbody">
+          <!-- Populated by JS -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/pages/admin-dashboard.js') }}"></script>
+{% endblock %}

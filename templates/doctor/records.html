@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Patient Records - HealthCore{% endblock %}
+
+{% block content %}
+<div class="mb-4 d-flex align-items-center justify-content-between">
+  <div>
+    <h4 class="mb-1 text-dark fw-bold">Patient Records</h4>
+    <p class="text-muted mb-0">Viewing records for: <span class="badge bg-primary bg-opacity-10 text-primary fs-6" id="ptIdentifier">{{ patient_id }}</span></p>
+  </div>
+  <a href="{{ url_for('doctor.patients') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back to Patients</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-600">Medical History</h6>
+        <button class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Record</button>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table id="docRecordsTable" class="table table-hover w-100">
+            <thead class="table-light">
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Diagnosis</th>
+                <th>Doctor</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const ptId = "{{ patient_id }}";
+  const md = getMockData();
+  
+  if (ptId !== 'ALL') {
+    const pt = md.doctor.patients.find(p => p.id === ptId);
+    if(pt) {
+      $('#ptIdentifier').text(pt.name + ' (' + pt.id + ')');
+    }
+  }
+
+  // To simulate, we'll just use the regular patient records if it's the demo P001 or ALL.
+  const records = md.patient.records;
+
+  const $tbody = $('#docRecordsTable tbody');
+  records.forEach(rec => {
+    let statusClass = 'bg-secondary';
+    if(rec.status === 'Final' || rec.status === 'Reviewed') statusClass = 'bg-success';
+    if(rec.status === 'Active') statusClass = 'bg-primary';
+
+    $tbody.append(`
+      <tr>
+        <td data-sort="${rec.date}">${new Date(rec.date).toLocaleDateString()}</td>
+        <td>${rec.type}</td>
+        <td><span class="fw-500">${rec.diagnosis}</span></td>
+        <td>${rec.doctor}</td>
+        <td><span class="badge ${statusClass}">${rec.status}</span></td>
+        <td class="text-end">
+          <button class="btn btn-sm btn-outline-primary" onclick="showToast('View feature stubbed')"><i class="bi bi-eye"></i></button>
+        </td>
+      </tr>
+    `);
+  });
+
+  $('#docRecordsTable').DataTable({
+    order: [[0, 'desc']],
+    pageLength: 10
+  });
+
+});
+</script>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard - HealthCore{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <!-- Metrics -->
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Blood Pressure</div>
+          <div class="stat-value" id="bpValue">--/--</div>
+          <div class="stat-change" id="bpStatus">Loading...</div>
+        </div>
+        <div class="stat-icon bg-teal-soft rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+          <i class="bi bi-heart text-teal fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Heart Rate</div>
+          <div class="stat-value" id="hrValue">-- bpm</div>
+          <div class="stat-change text-muted" id="hrStatus">Latest reading</div>
+        </div>
+        <div class="stat-icon bg-danger bg-opacity-10 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+          <i class="bi bi-activity text-danger fs-4"></i>
+        </div>
+      </div>
+      <div class="mt-2" style="height: 30px;">
+        <canvas id="hrSparkline"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Upcoming Appts</div>
+          <div class="stat-value" id="aptCount">0</div>
+          <div class="stat-change text-muted" id="aptNext">No upcoming</div>
+        </div>
+        <div class="stat-icon bg-primary bg-opacity-10 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+          <i class="bi bi-calendar-event text-primary fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-3">
+    <div class="stat-card h-100">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Active Prescriptions</div>
+          <div class="stat-value" id="rxCount">0</div>
+          <div class="stat-change text-muted" id="rxLatest">--</div>
+        </div>
+        <div class="stat-icon bg-success bg-opacity-10 rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:48px;height:48px;">
+          <i class="bi bi-capsule text-success fs-4"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Alerts Section -->
+<div id="alertsContainer" class="mb-4"></div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Chart -->
+    <div class="chart-card mb-4" style="min-height: 380px;">
+      <div class="chart-header flex-wrap mb-3">
+        <span class="chart-title">Health Trends</span>
+        <div class="chart-toggle btn-group" role="group">
+          <button class="btn btn-outline-secondary btn-sm active period-btn" data-period="7">7D</button>
+          <button class="btn btn-outline-secondary btn-sm period-btn" data-period="30">30D</button>
+          <button class="btn btn-outline-secondary btn-sm period-btn" data-period="90">90D</button>
+        </div>
+      </div>
+      <div class="chart-canvas-wrapper">
+        <canvas id="healthTrendChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent Records -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-3">
+        <h6 class="mb-0 fw-600">Recent Records</h6>
+        <a href="{{ url_for('patient.records') }}" class="btn btn-outline-primary btn-sm">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light text-muted text-xs text-uppercase">
+              <tr>
+                <th>Date</th><th>Type</th><th>Doctor</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recentRecordsBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Appointments Widget -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white border-bottom py-3">
+        <h6 class="mb-0 fw-600">Upcoming Appointments</h6>
+      </div>
+      <div class="card-body p-0">
+        <div id="appointmentsList" class="list-group list-group-flush">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+      <div class="card-footer bg-white border-top py-3 text-center">
+        <button class="btn btn-primary btn-sm w-100" id="bookAptBtn"><i class="bi bi-plus-lg me-1"></i>Book New</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/pages/patient-dashboard.js') }}"></script>
+{% endblock %}

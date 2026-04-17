@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}System Settings - HealthCore{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-3">
+    <div class="list-group border-0 shadow-sm sticky-top" style="top: 80px;">
+      <a href="#profile" class="list-group-item list-group-item-action active border-0" data-bs-toggle="list">My Profile</a>
+      <a href="#general" class="list-group-item list-group-item-action border-0" data-bs-toggle="list">General settings</a>
+      <a href="#security" class="list-group-item list-group-item-action border-0" data-bs-toggle="list">Security</a>
+      <a href="#notifications" class="list-group-item list-group-item-action border-0" data-bs-toggle="list">Notifications</a>
+      <a href="#appearance" class="list-group-item list-group-item-action border-0" data-bs-toggle="list">Appearance</a>
+    </div>
+  </div>
+  
+  <div class="col-md-9">
+    <div class="tab-content">
+      <!-- Profile Tab -->
+      <div class="tab-pane fade show active" id="profile">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-bottom py-3">
+            <h6 class="mb-0 fw-600">My Profile</h6>
+          </div>
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center mb-4">
+              <div class="position-relative d-inline-block me-4">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; font-size: 2.5rem; overflow: hidden;" id="adminAvatarContainer">
+                  <span id="adminAvatarInitial">A</span>
+                  <img id="adminAvatarImg" src="" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                </div>
+                <button class="btn btn-sm btn-light border position-absolute bottom-0 end-0 rounded-circle" style="width:32px;height:32px;" title="Update Photo" onclick="document.getElementById('uploadAdminPic').click()"><i class="bi bi-camera"></i></button>
+                <input type="file" id="uploadAdminPic" style="display: none;" accept="image/*">
+              </div>
+              <div>
+                <h5 class="mb-1 fw-bold" id="adminProfileName">Admin Name</h5>
+                <p class="text-muted mb-0" id="adminProfileRole">Administrator</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- General Tab -->
+      <div class="tab-pane fade" id="general">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-bottom py-3">
+            <h6 class="mb-0 fw-600">General Settings</h6>
+          </div>
+          <div class="card-body p-4">
+            <form onsubmit="event.preventDefault(); showToast('Settings saved successfully!');">
+              <div class="mb-4">
+                <label class="form-label">Hospital/Clinic Name</label>
+                <input type="text" class="form-control" value="HealthCore Medical Center">
+              </div>
+              <div class="row mb-4 g-3">
+                <div class="col-sm-6">
+                  <label class="form-label">Support Email</label>
+                  <input type="email" class="form-control" value="support@healthcore.demo">
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label">Support Phone</label>
+                  <input type="text" class="form-control" value="1-800-HEALTH">
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Timezone</label>
+                <select class="form-select">
+                  <option>UTC (Coordinated Universal Time)</option>
+                  <option selected>EST (Eastern Standard Time)</option>
+                  <option>PST (Pacific Standard Time)</option>
+                </select>
+              </div>
+              <button class="btn btn-primary">Save Changes</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Tab -->
+      <div class="tab-pane fade" id="security">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white border-bottom py-3">
+            <h6 class="mb-0 fw-600">Security Policies</h6>
+          </div>
+          <div class="card-body p-4">
+            <div class="mb-4">
+              <h6 class="fw-500 mb-3">Password Requirements</h6>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" checked>
+                <label class="form-check-label">Require uppercase letters</label>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" checked>
+                <label class="form-check-label">Require numbers</label>
+              </div>
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox">
+                <label class="form-check-label">Require special characters</label>
+              </div>
+            </div>
+            <hr>
+            <div class="mb-3">
+              <h6 class="fw-500 mb-3">Session Timeout</h6>
+              <select class="form-select w-50">
+                <option>15 Minutes</option>
+                <option selected>30 Minutes</option>
+                <option>1 Hour</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Notifications Tab -->
+      <div class="tab-pane fade" id="notifications">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4 text-center">
+            <i class="bi bi-bell text-muted mb-3" style="font-size: 3rem;"></i>
+            <h5>Notification Routing</h5>
+            <p class="text-muted">Configure default email/SMS sending logic here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Appearance Tab -->
+      <div class="tab-pane fade" id="appearance">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <h6 class="fw-500 mb-4">Theme Preferences</h6>
+            <div class="d-flex align-items-center gap-4">
+              <div class="form-check border p-3 rounded" style="width: 150px; cursor: pointer;">
+                <input class="form-check-input mt-0" type="radio" name="themeRadio" checked>
+                <span class="d-block mt-2 fw-500 text-center">Light Theme</span>
+              </div>
+              <div class="form-check border p-3 rounded opacity-50" style="width: 150px;">
+                <input class="form-check-input mt-0" type="radio" name="themeRadio" disabled>
+                <span class="d-block mt-2 fw-500 text-center">Dark Theme</span>
+                <small class="d-block text-center mt-1 text-xs text-primary">(Coming Soon)</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const cu = JSON.parse(sessionStorage.getItem('healthUser') || '{}');
+  const md = getMockData();
+  const u = md.users.find(x => x.id === cu.id);
+  
+  if (u) {
+    $('#adminProfileName').text(u.name);
+    if(u.profilePic) {
+      $('#adminAvatarInitial').hide();
+      $('#adminAvatarImg').attr('src', u.profilePic).show();
+    } else {
+      $('#adminAvatarInitial').text(u.name.charAt(0));
+      $('#adminAvatarImg').hide();
+    }
+  }
+
+  $('#uploadAdminPic').on('change', function(e) {
+    const file = e.target.files[0];
+    if(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        $('#adminAvatarInitial').hide();
+        $('#adminAvatarImg').attr('src', e.target.result).show();
+        if(u) {
+          u.profilePic = e.target.result;
+          const allU = md.allUsers.find(x => x.id === u.id);
+          if(allU) allU.profilePic = u.profilePic;
+          saveMockData(md);
+          
+          // Update session storage
+          cu.profilePic = u.profilePic;
+          sessionStorage.setItem('healthUser', JSON.stringify(cu));
+          
+          // Refresh top nav avatar
+          $('#topAvatarInitial').hide();
+          $('#topAvatarImg').attr('src', u.profilePic).show();
+          
+          showToast('Profile picture updated', 'success');
+        }
+      }
+      reader.readAsDataURL(file);
+    }
+  });
+});
+</script>
+{% endblock %}

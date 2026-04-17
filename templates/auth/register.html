@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Register - HealthCore Analytics{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper" style="margin: -1.5rem -1.5rem;">
+  <div class="auth-hero">
+    <div class="auth-hero-content">
+      <i class="bi bi-shield-check text-white mb-4" style="font-size: 4rem;"></i>
+      <h1 class="text-white mb-3 fw-bold">Join HealthCore</h1>
+      <p class="text-white-50 fs-5 mb-0">Experience secure, streamlined access to medical analytics and care coordination.</p>
+    </div>
+  </div>
+
+  <div class="auth-form-side px-3 py-5">
+    <div class="auth-card" style="max-width: 500px;">
+      
+      <!-- Wizard Progress -->
+      <div class="wizard-steps" id="registerSteps">
+        <div class="wizard-step active" data-step="1">
+          <div class="wizard-step-dot">1</div>
+          <div class="wizard-step-label">Personal Info</div>
+        </div>
+        <div class="wizard-step" data-step="2">
+          <div class="wizard-step-dot">2</div>
+          <div class="wizard-step-label">Account Setup</div>
+        </div>
+        <div class="wizard-step" data-step="3">
+          <div class="wizard-step-dot">3</div>
+          <div class="wizard-step-label">Role Selection</div>
+        </div>
+      </div>
+
+      <form id="registerForm" novalidate>
+        <!-- Step 1: Personal Info -->
+        <div class="step-pane active" id="step1">
+          <h4 class="mb-4">Personal Information</h4>
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="regName" required>
+            <div class="invalid-feedback">Please enter your full name.</div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Date of Birth</label>
+              <input type="date" class="form-control" id="regDob" required>
+              <div class="invalid-feedback">Required.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Age</label>
+              <input type="number" class="form-control" id="regAge" readonly>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label d-block">Gender</label>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="regGender" id="genderM" value="Male" checked>
+              <label class="form-check-label" for="genderM">Male</label>
+            </div>
+            <div class="form-check form-check-inline">
+              <input class="form-check-input" type="radio" name="regGender" id="genderF" value="Female">
+              <label class="form-check-label" for="genderF">Female</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary w-100 next-step">Next: Account Setup</button>
+        </div>
+
+        <!-- Step 2: Account Setup -->
+        <div class="step-pane d-none" id="step2">
+          <h4 class="mb-4">Account Setup</h4>
+          <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <input type="email" class="form-control" id="regEmail" required>
+            <div class="invalid-feedback">Valid email required.</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" class="form-control" id="regUsername" required>
+            <div class="invalid-feedback">Username required (min 3 chars).</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" class="form-control" id="regPassword" required>
+            <div class="progress mt-2" style="height: 5px;">
+              <div class="progress-bar" id="passStrengthBar" role="progressbar" style="width: 0%;"></div>
+            </div>
+            <div class="text-xs text-muted mt-1" id="passStrengthText">Too short</div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" class="form-control" id="regConfirmPassword" required>
+            <div class="invalid-feedback">Passwords do not match.</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-50 prev-step">Back</button>
+            <button type="button" class="btn btn-primary w-50 next-step">Next: Role</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Role Selection -->
+        <div class="step-pane d-none" id="step3">
+          <h4 class="mb-4">Select Your Role</h4>
+          <div class="row g-3 mb-4">
+            <div class="col-6">
+              <div class="role-card selected" data-role="patient">
+                <i class="bi bi-person-badge"></i>
+                <h5>Patient</h5>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="role-card" data-role="doctor">
+                <i class="bi bi-heart-pulse"></i>
+                <h5>Doctor</h5>
+              </div>
+            </div>
+          </div>
+          
+          <div id="doctorFields" class="d-none mb-4">
+            <label class="form-label">Medical Specialty</label>
+            <select class="form-select" id="regSpecialty">
+              <option value="General">General Practice</option>
+              <option value="Cardiology">Cardiology</option>
+              <option value="Neurology">Neurology</option>
+              <option value="Pediatrics">Pediatrics</option>
+            </select>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary w-50 prev-step">Back</button>
+            <button type="submit" class="btn btn-success w-50" id="registerBtn">Complete Registration</button>
+          </div>
+        </div>
+      </form>
+      
+      <div class="text-center text-sm text-muted mt-4">
+        Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-500">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

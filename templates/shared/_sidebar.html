@@ -1,0 +1,43 @@
+<nav class="sidebar" id="sidebar">
+  <!-- Logo -->
+  <div class="sidebar-brand d-flex align-items-center">
+    <i class="bi bi-heart-pulse-fill text-white fs-3 me-2"></i>
+    <span class="brand-text text-white">HealthCore</span>
+  </div>
+
+  <!-- Role badge -->
+  <div class="sidebar-role-badge">
+    <span class="badge rounded-pill bg-teal text-white" id="sidebarRoleBadge">Guest</span>
+  </div>
+
+  <ul class="sidebar-nav">
+    <!-- PATIENT MENU -->
+    <div class="role-menu patient-menu" style="display: none;">
+      <li class="nav-item"><a href="{{ url_for('patient.dashboard') }}" class="nav-link"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li class="nav-item"><a href="{{ url_for('patient.records') }}" class="nav-link"><i class="bi bi-file-medical"></i> My Records</a></li>
+      <li class="nav-item"><a href="{{ url_for('patient.appointments') }}" class="nav-link"><i class="bi bi-calendar-check"></i> Appointments</a></li>
+      <li class="nav-item"><a href="{{ url_for('patient.profile') }}" class="nav-link"><i class="bi bi-person-circle"></i> Profile</a></li>
+    </div>
+
+    <!-- DOCTOR MENU -->
+    <div class="role-menu doctor-menu" style="display: none;">
+      <li class="nav-item"><a href="{{ url_for('doctor.dashboard') }}" class="nav-link"><i class="bi bi-heart-pulse"></i> Dashboard</a></li>
+      <li class="nav-item"><a href="{{ url_for('doctor.patients') }}" class="nav-link"><i class="bi bi-people"></i> My Patients</a></li>
+      <li class="nav-item"><a href="{{ url_for('doctor.appointments') }}" class="nav-link"><i class="bi bi-calendar3"></i> Schedule</a></li>
+      <li class="nav-item"><a href="{{ url_for('doctor.records', patient_id='ALL') }}" class="nav-link"><i class="bi bi-file-earmark-text"></i> Records</a></li>
+    </div>
+
+    <!-- ADMIN MENU -->
+    <div class="role-menu admin-menu" style="display: none;">
+      <li class="nav-item"><a href="{{ url_for('admin.dashboard') }}" class="nav-link"><i class="bi bi-bar-chart-line"></i> Dashboard</a></li>
+      <li class="nav-item"><a href="{{ url_for('admin.users') }}" class="nav-link"><i class="bi bi-person-gear"></i> User Management</a></li>
+      <li class="nav-item"><a href="{{ url_for('admin.settings') }}" class="nav-link"><i class="bi bi-sliders"></i> Settings</a></li>
+    </div>
+
+    <!-- SHARED -->
+    <li class="nav-divider"></li>
+    <li class="nav-item"><a href="{{ url_for('shared.analytics') }}" class="nav-link"><i class="bi bi-graph-up"></i> Analytics</a></li>
+    <li class="nav-item"><a href="{{ url_for('shared.notifications') }}" class="nav-link"><i class="bi bi-bell"></i> Notifications <span class="badge bg-danger ms-auto" id="notifBadge">0</span></a></li>
+    <li class="nav-item"><a href="#" id="logoutBtn" class="nav-link text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+  </ul>
+</nav>

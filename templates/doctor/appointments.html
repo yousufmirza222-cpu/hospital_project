@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Doctor Schedule - HealthCore{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <div id="fullCalendarObj"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  #fullCalendarObj { min-height: 600px; }
+  .fc-event { cursor: pointer; border: none !important; border-radius: 4px; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+  const md = getMockData();
+  // We'll generate schedule layout dynamically out of todaySchedule for demo
+  const ts = md.doctor.todaySchedule;
+  const events = ts.map(a => {
+    const d = new Date().toISOString().split('T')[0];
+    return {
+      title: a.patientName,
+      start: d + 'T' + a.time,
+      backgroundColor: a.status === 'Present' ? '#17a2b8' : '#6c757d',
+      extendedProps: { ...a }
+    };
+  });
+
+  const calendarEl = document.getElementById('fullCalendarObj');
+  const calendar = new FullCalendar.Calendar(calendarEl, {
+    initialView: 'timeGridDay',
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'timeGridDay,timeGridWeek,dayGridMonth'
+    },
+    events: events,
+    slotMinTime: '08:00:00',
+    slotMaxTime: '18:00:00',
+    expandRows: true,
+    eventClick: function(info) {
+      const p = info.event.extendedProps;
+      const html = `
+        <div class="modal-header">
+          <h5 class="modal-title">Appointment Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p><strong>Patient:</strong> ${p.patientName} (${p.patientId})</p>
+          <p><strong>Time:</strong> ${p.time}</p>
+          <p><strong>Type:</strong> ${p.type}</p>
+          <p><strong>Status:</strong> ${p.status}</p>
+        </div>
+        <div class="modal-footer">
+          <a href="/doctor/records/${p.patientId}" class="btn btn-primary btn-sm">View Patient Records</a>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      `;
+      $('#globalModalContent').html(html);
+      new bootstrap.Modal(document.getElementById('globalModal')).show();
+    }
+  });
+
+  calendar.render();
+});
+</script>
+{% endblock %}
